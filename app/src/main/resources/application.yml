@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: obs-nbu-adapter
+  threads:
+    virtual:
+      enabled: true
+  grpc:
+    server:
+      port: ${NBU_GRPC_PORT:9101}
+      max-inbound-message-size: 64KB
+      reflection:
+        enabled: false
+      ssl:
+        enabled: true
+        bundle: grpc-server
+        client-auth: REQUIRE
+  ssl:
+    bundle:
+      pem:
+        grpc-server:
+          options:
+            enabled-protocols: TLSv1.3
+          reload-on-update: true
+          keystore:
+            certificate: ${NBU_TLS_CERTIFICATE}
+            private-key: ${NBU_TLS_PRIVATE_KEY}
+          truststore:
+            certificate: ${NBU_TLS_CA}
+server:
+  port: ${NBU_HTTP_PORT:8101}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+nbu:
+  grpc:
+    readers: ${NBU_READERS:}
+  source:
+    origin: ${NBU_SOURCE_ORIGIN:https://bank.gov.ua}
+    connect-timeout: 5s
+    response-timeout: 30s
+    # The branch registry is about 6 MB.
+    max-response-bytes: 20971520
+    attempts: 3

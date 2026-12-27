@@ -1,0 +1,63 @@
+syntax = "proto3";
+package obs.nbu.v1;
+
+option java_package = "ua.obs.nbu.api.v1";
+option java_multiple_files = true;
+option java_outer_classname = "NbuDataProtocol";
+
+// Open data of the National Bank of Ukraine, checked and translated into one shape. The adapter
+// stores nothing: obs-reference-data-service owns history, refresh schedule and consumers.
+service NbuDataService {
+  rpc GetOfficialRates(GetOfficialRatesRequest) returns (OfficialRates);
+  // Every directory published for reporting, plus "banks" and "bank_branches".
+  rpc ListDirectories(ListDirectoriesRequest) returns (ListDirectoriesResponse);
+  // Current state of one directory. Responses can exceed 4 MiB; raise the client limit to 32 MiB.
+  rpc GetDirectory(GetDirectoryRequest) returns (Directory);
+}
+
+message GetOfficialRatesRequest {
+  // YYYY-MM-DD, the day the rate is in force.
+  string date = 1;
+}
+
+message OfficialRates {
+  string date = 1;
+  // Empty when the National Bank has not published rates for this day yet.
+  repeated OfficialRate rates = 2;
+}
+
+message OfficialRate {
+  // ISO 4217 alphabetic and three-digit numeric codes; precious metals and SDR included.
+  string currency = 1;
+  string numeric_code = 2;
+  string name = 3;
+  // Exact decimal hryvnia amount for one unit of the currency.
+  string uah_per_unit = 4;
+}
+
+message ListDirectoriesRequest {}
+message ListDirectoriesResponse { repeated DirectoryInfo directories = 1; }
+
+message DirectoryInfo {
+  // Stable name such as kl_r040, kod_f027 or banks.
+  string code = 1;
+  string name = 2;
+  // Opaque change marker; absent when the source does not report changes.
+  optional string revision = 3;
+}
+
+message GetDirectoryRequest { string code = 1; }
+
+message Directory {
+  string code = 1;
+  // Source fields that form the entry code, in order. Several fields are joined with ":".
+  repeated string key_fields = 2;
+  repeated DirectoryEntry entries = 3;
+}
+
+message DirectoryEntry {
+  string code = 1;
+  string name = 2;
+  // Remaining source fields; absent values are omitted.
+  map<string, string> attributes = 3;
+}

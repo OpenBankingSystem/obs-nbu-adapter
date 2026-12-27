@@ -1,0 +1,10 @@
+**
+!obs-tls/
+!obs-tls/pom.xml
+!obs-tls/src/
+!obs-tls/src/**
+!obs-nbu-adapter/
+!obs-nbu-adapter/**
+**/target/
+**/.git/
+**/.env*
