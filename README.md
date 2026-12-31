@@ -2,7 +2,7 @@
 
 Адаптер до відкритих даних Національного банку України. Отримує офіційні курси, реєстр банків і всі довідники НБУ, перевіряє їх і віддає в одному форматі через mTLS gRPC. Нічого не зберігає: історію, розклад оновлення та споживачів має [obs-reference-data-service](../obs-reference-data-service/README.md).
 
-Java 25, Spring Boot 4.0.8, Spring gRPC. [Контракт](api/src/main/proto/obs/nbu/v1/nbu_data.proto):
+Java 25, Spring Boot 4.0.11, Spring gRPC. [Контракт](api/src/main/proto/obs/nbu/v1/nbu_data.proto):
 
 | RPC | Джерело на bank.gov.ua |
 | --- | --- |
